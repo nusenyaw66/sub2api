@@ -103,6 +103,11 @@ services:
       # Generate a secure secret: openssl rand -hex 32
       - JWT_SECRET=${JWT_SECRET:-}
       - JWT_EXPIRE_HOUR=${JWT_EXPIRE_HOUR:-24}
+      # tssrct.us dashboard SSO. Empty disables /api/v1/auth/sso/tesseract/handoff.
+      - TESSERACT_SSO_HANDOFF_SECRET=${TESSERACT_SSO_HANDOFF_SECRET:-}
+      - TESSERACT_SSO_TOKEN_TTL_SECONDS=${TESSERACT_SSO_TOKEN_TTL_SECONDS:-300}
+      - TESSERACT_SSO_EMAIL_DOMAIN=${TESSERACT_SSO_EMAIL_DOMAIN:-sso.tssrct.us}
+      - TESSERACT_SSO_LOGOUT_URL=${TESSERACT_SSO_LOGOUT_URL:-}
 
       # =======================================================================
       # Setup Configuration

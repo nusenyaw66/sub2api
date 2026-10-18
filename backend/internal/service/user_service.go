@@ -1046,6 +1046,19 @@ func (s *UserService) ChangePassword(ctx context.Context, userID int64, req Chan
 	return nil
 }
 
+// GetByEmail returns the user for an exact normalized email lookup.
+func (s *UserService) GetByEmail(ctx context.Context, email string) (*User, error) {
+	user, err := s.userRepo.GetByEmail(ctx, email)
+	if err != nil {
+		return nil, err
+	}
+	normalizeLoadedUserTokenVersion(user)
+	if err := s.hydrateUserAvatar(ctx, user); err != nil {
+		return nil, fmt.Errorf("get user avatar: %w", err)
+	}
+	return user, nil
+}
+
 // GetByID 根据ID获取用户（管理员功能）
 func (s *UserService) GetByID(ctx context.Context, id int64) (*User, error) {
 	user, err := s.userRepo.GetByID(ctx, id)

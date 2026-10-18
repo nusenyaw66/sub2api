@@ -242,6 +242,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
 import { useAdminSettingsStore } from '@/stores/adminSettings'
+import { getSSOLogoutUrl } from '@/api/auth'
 import SubscriptionProgressMini from '@/components/common/SubscriptionProgressMini.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
 import Icon from '@/components/icons/Icon.vue'
@@ -342,11 +343,16 @@ function closeDropdown() {
 
 async function handleLogout() {
   closeDropdown()
+  const ssoLogoutUrl = sanitizeUrl(getSSOLogoutUrl() || '', { allowRelative: true })
   try {
     await authStore.logout()
   } catch (error) {
     // Ignore logout errors - still redirect to login
     console.error('Logout error:', error)
+  }
+  if (ssoLogoutUrl) {
+    window.location.href = ssoLogoutUrl
+    return
   }
   await router.push('/login')
 }

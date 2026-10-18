@@ -106,6 +106,7 @@ type Config struct {
 	BatchImage              BatchImageConfig              `mapstructure:"batch_image"`
 	ImageStorage            ImageStorageConfig            `mapstructure:"image_storage"`
 	Plugins                 PluginConfig                  `mapstructure:"plugins"`
+	TesseractSSO            TesseractSSOConfig            `mapstructure:"tesseract_sso"`
 
 	// Enforce only API-key spending windows in simple mode.
 	SimpleModeKeyRateLimitEnabled bool `mapstructure:"simple_mode_key_rate_limit_enabled" yaml:"simple_mode_key_rate_limit_enabled"`
@@ -114,6 +115,19 @@ type Config struct {
 // SimpleModeConfig controls startup behavior in simple mode.
 type SimpleModeConfig struct {
 	AutoCreateDefaultGroups bool `mapstructure:"auto_create_default_groups" yaml:"auto_create_default_groups"`
+}
+
+// TesseractSSOConfig verifies the signed dashboard handoff from tssrct.us.
+// An empty HandoffSecret disables the endpoint.
+type TesseractSSOConfig struct {
+	HandoffSecret   string `mapstructure:"handoff_secret"`
+	TokenTTLSeconds int    `mapstructure:"token_ttl_seconds"`
+	// EmailDomain is used when no user has username equal to the customer id.
+	// The lookup email is "{cid}@{email_domain}". Empty means sso.tssrct.us.
+	EmailDomain string `mapstructure:"email_domain"`
+	// LogoutURL is where the browser is redirected after signing out of a
+	// Tesseract SSO session. Empty defaults to https://tssrct.us/api-access/.
+	LogoutURL string `mapstructure:"logout_url"`
 }
 
 // PluginConfig 控制管理员手动上传的本地进程插件。
@@ -2708,6 +2722,12 @@ func setEnvReachableDefaults() {
 	viper.SetDefault("dingtalk_connect.sync_corp_email", false)
 	viper.SetDefault("dingtalk_connect.sync_corp_email_attr_key", "")
 	viper.SetDefault("dingtalk_connect.sync_corp_email_attr_name", "")
+
+	// tssrct.us dashboard handoff. Empty secret keeps the endpoint disabled.
+	viper.SetDefault("tesseract_sso.handoff_secret", "")
+	viper.SetDefault("tesseract_sso.token_ttl_seconds", 0)
+	viper.SetDefault("tesseract_sso.email_domain", "")
+	viper.SetDefault("tesseract_sso.logout_url", "")
 }
 
 func (c *Config) Validate() error {
