@@ -121,6 +121,21 @@ export function clearAuthToken(): void {
   localStorage.removeItem('refresh_token')
   localStorage.removeItem('auth_user')
   localStorage.removeItem('token_expires_at')
+  localStorage.removeItem('sso_logout_url')
+}
+
+export function setSSOLogoutUrl(url: string): void {
+  const trimmed = url.trim()
+  if (!trimmed) {
+    localStorage.removeItem('sso_logout_url')
+    return
+  }
+  localStorage.setItem('sso_logout_url', trimmed)
+}
+
+export function getSSOLogoutUrl(): string | null {
+  const raw = localStorage.getItem('sso_logout_url')?.trim() || ''
+  return raw || null
 }
 
 /**
@@ -224,6 +239,7 @@ export interface OAuthTokenResponse {
   refresh_token?: string
   expires_in?: number
   token_type?: string
+  logout_url?: string
 }
 
 export interface PendingOAuthBindLoginResponse extends Partial<OAuthTokenResponse> {
@@ -311,6 +327,11 @@ export function persistOAuthTokenContext(tokens: Partial<OAuthTokenResponse>): v
   }
   if (tokens.expires_in) {
     setTokenExpiresAt(tokens.expires_in)
+  }
+  if (tokens.logout_url) {
+    setSSOLogoutUrl(tokens.logout_url)
+  } else {
+    localStorage.removeItem('sso_logout_url')
   }
 }
 
@@ -692,6 +713,8 @@ export const authAPI = {
   getAuthToken,
   getRefreshToken,
   getTokenExpiresAt,
+  getSSOLogoutUrl,
+  setSSOLogoutUrl,
   clearAuthToken,
   getPublicSettings,
   sendVerifyCode,

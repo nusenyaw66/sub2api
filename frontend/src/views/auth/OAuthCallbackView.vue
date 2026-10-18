@@ -225,6 +225,20 @@ function parseFragmentParams(): URLSearchParams {
   return new URLSearchParams(hash)
 }
 
+function decodeFragmentParam(value: string | null | undefined): string {
+  let current = (value ?? '').trim()
+  for (let i = 0; i < 2 && current.includes('%'); i += 1) {
+    try {
+      const decoded = decodeURIComponent(current)
+      if (decoded === current) break
+      current = decoded
+    } catch {
+      break
+    }
+  }
+  return current
+}
+
 function readTokenResponse(params: URLSearchParams): OAuthTokenResponse | null {
   const accessToken = params.get('access_token')?.trim() || ''
   if (!accessToken) return null
@@ -236,6 +250,8 @@ function readTokenResponse(params: URLSearchParams): OAuthTokenResponse | null {
   if (Number.isFinite(expiresIn) && expiresIn > 0) response.expires_in = expiresIn
   const tokenType = params.get('token_type')?.trim() || ''
   if (tokenType) response.token_type = tokenType
+  const logoutUrl = decodeFragmentParam(params.get('logout_url'))
+  if (logoutUrl) response.logout_url = logoutUrl
   return response
 }
 
@@ -388,7 +404,10 @@ onMounted(async () => {
 
   isProcessing.value = true
   try {
-    await finalizeTokenResponse(tokenResponse, params.get('redirect') || '/dashboard')
+    await finalizeTokenResponse(
+      tokenResponse,
+      decodeFragmentParam(params.get('redirect')) || '/dashboard'
+    )
   } catch (error: unknown) {
     const message = (error as { message?: string })?.message || t('auth.loginFailed')
     appStore.showError(message)

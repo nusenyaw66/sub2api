@@ -38,6 +38,10 @@ func RegisterAuthRoutes(
 		auth.POST("/login", rateLimiter.LimitWithOptions("auth-login", 20, time.Minute, middleware.RateLimitOptions{
 			FailureMode: middleware.RateLimitFailClose,
 		}), h.Auth.Login)
+		// tssrct.us dashboard handoff. Disabled until TESSERACT_SSO_HANDOFF_SECRET is set.
+		auth.GET("/sso/tesseract/handoff", rateLimiter.LimitWithOptions("tesseract-sso-handoff", 30, time.Minute, middleware.RateLimitOptions{
+			FailureMode: middleware.RateLimitFailClose,
+		}), h.Auth.TesseractSSOHandoff)
 		auth.POST("/login/2fa", rateLimiter.LimitWithOptions("auth-login-2fa", 20, time.Minute, middleware.RateLimitOptions{
 			FailureMode: middleware.RateLimitFailClose,
 		}), h.Auth.Login2FA)
