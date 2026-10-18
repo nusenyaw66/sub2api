@@ -24,9 +24,11 @@ server:
   # 为管理端 Web 页面发出的已认证请求返回 Server-Timing
   enable_server_timing: false
   # Frontend base URL used to generate external links in emails (e.g. password reset)
-  # 用于生成邮件中的外部链接（例如：重置密码链接）的前端基础地址
-  # Example: "https://example.com"
-  frontend_url: ""
+  # and the tssrct.us SSO callback. Production dashboard is https://api.tssrct.us.
+  # Admin Settings frontend_url overrides this when it is saved.
+  # 用于生成邮件中的外部链接（例如：重置密码链接）以及 tssrct.us SSO 回调。
+  # 生产环境仪表板为 https://api.tssrct.us。后台设置里的 frontend_url 若已保存则优先。
+  frontend_url: "https://api.tssrct.us"
   # Maximum time to receive complete request headers. Does not limit response streams.
   # 完整读取请求头的最大时间；不限制响应流持续时间。
   read_header_timeout: 10
@@ -957,6 +959,7 @@ tesseract_sso:
   handoff_secret: ""
   token_ttl_seconds: 300
   email_domain: "sso.tssrct.us"
+  # Portal the browser returns to after signing out of the api.tssrct.us dashboard.
   logout_url: "https://tssrct.us/api-access/"
 
 # =============================================================================
