@@ -1,5 +1,8 @@
 import { sanitizeUrl } from '@/utils/url'
 
+/** Shown in the title, header, nav, and footer when site_name is unset. */
+export const DEFAULT_SITE_NAME = 'Tesseract Tech'
+
 export function updateFavicon(logoUrl: string): void {
   const sanitizedLogoUrl = sanitizeUrl(logoUrl, {
     allowRelative: true,
