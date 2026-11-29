@@ -32,8 +32,9 @@ const (
 //	GET /api/v1/auth/sso/tesseract/handoff?cid={internal_id}&ts={unix}&sig={hex}
 //
 // sig is HMAC-SHA256 of "cid.ts" using the shared HANDOFF_SECRET. A valid
-// token logs in the Sub2API user whose username is cid, or whose email is
-// {cid}@{email_domain}, and redirects to the dashboard.
+// token logs in the Sub2API user whose email is {cid}@{email_domain}.
+// Set that user's username to the Tesseract user_id; the dashboard header
+// shows the username. A username equal to cid is still accepted.
 func (h *AuthHandler) TesseractSSOHandoff(c *gin.Context) {
 	secret := ""
 	ttlSeconds := tesseractSSODefaultTTLSeconds
@@ -59,7 +60,7 @@ func (h *AuthHandler) TesseractSSOHandoff(c *gin.Context) {
 	user, err := h.lookupTesseractCustomer(c.Request.Context(), cid)
 	if err != nil {
 		if errors.Is(err, service.ErrUserNotFound) {
-			h.redirectTesseractSSOError(c, "user_not_provisioned", "No Sub2API user is provisioned for this customer. Set the user username to the Tesseract internal_id.")
+			h.redirectTesseractSSOError(c, "user_not_provisioned", h.tesseractUserNotProvisionedMessage(cid))
 			return
 		}
 		h.redirectTesseractSSOError(c, "lookup_failed", "Could not look up the Sub2API user for this customer.")
@@ -91,6 +92,24 @@ func (h *AuthHandler) TesseractSSOHandoff(c *gin.Context) {
 		fragment.Set("logout_url", logoutURL)
 	}
 	redirectWithFragment(c, h.tesseractFrontendCallback(c), fragment)
+}
+
+func (h *AuthHandler) tesseractEmailDomain() string {
+	domain := tesseractSSODefaultEmailDomain
+	if h != nil && h.cfg != nil {
+		if configured := strings.Trim(strings.TrimSpace(h.cfg.TesseractSSO.EmailDomain), "@"); configured != "" {
+			domain = configured
+		}
+	}
+	return strings.ToLower(domain)
+}
+
+func (h *AuthHandler) tesseractUserNotProvisionedMessage(cid string) string {
+	return fmt.Sprintf(
+		"No Sub2API user is provisioned for this customer. Set the email to %s@%s and the username to the Tesseract user_id.",
+		strings.ToLower(strings.TrimSpace(cid)),
+		h.tesseractEmailDomain(),
+	)
 }
 
 func (h *AuthHandler) tesseractLogoutURL() string {
@@ -127,13 +146,7 @@ func (h *AuthHandler) lookupTesseractCustomer(ctx context.Context, cid string) (
 	if h == nil || h.userService == nil {
 		return nil, service.ErrUserNotFound
 	}
-	domain := tesseractSSODefaultEmailDomain
-	if h.cfg != nil {
-		if configured := strings.Trim(strings.TrimSpace(h.cfg.TesseractSSO.EmailDomain), "@"); configured != "" {
-			domain = configured
-		}
-	}
-	email := strings.ToLower(cid) + "@" + strings.ToLower(domain)
+	email := strings.ToLower(cid) + "@" + h.tesseractEmailDomain()
 	user, err := h.userService.GetByEmail(ctx, email)
 	if err == nil {
 		return user, nil

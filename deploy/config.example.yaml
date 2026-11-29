@@ -953,8 +953,10 @@ jwt:
 # =============================================================================
 # GET /api/v1/auth/sso/tesseract/handoff?cid&ts&sig
 # sig = HMAC-SHA256(cid.ts, handoff_secret), hex. Token TTL defaults to 300s.
-# A matching Sub2API user is one whose username equals cid, or whose email is
-# {cid}@{email_domain}. Leave handoff_secret empty to keep the endpoint off.
+# A matching Sub2API user has email {cid}@{email_domain} (cid is the Tesseract
+# internal_id). Set username to the Tesseract user_id; the dashboard header
+# shows username. A username equal to cid is still accepted.
+# Leave handoff_secret empty to keep the endpoint off.
 tesseract_sso:
   handoff_secret: ""
   token_ttl_seconds: 300
