@@ -110,6 +110,7 @@ type Config struct {
 	BatchImage              BatchImageConfig              `mapstructure:"batch_image"`
 	ImageStorage            ImageStorageConfig            `mapstructure:"image_storage"`
 	Plugins                 PluginConfig                  `mapstructure:"plugins"`
+	TesseractSSO            TesseractSSOConfig            `mapstructure:"tesseract_sso"`
 
 	// Enforce only API-key spending windows in simple mode.
 	SimpleModeKeyRateLimitEnabled bool `mapstructure:"simple_mode_key_rate_limit_enabled" yaml:"simple_mode_key_rate_limit_enabled"`
@@ -118,6 +119,19 @@ type Config struct {
 // SimpleModeConfig controls startup behavior in simple mode.
 type SimpleModeConfig struct {
 	AutoCreateDefaultGroups bool `mapstructure:"auto_create_default_groups" yaml:"auto_create_default_groups"`
+}
+
+// TesseractSSOConfig verifies the signed dashboard handoff from tssrct.us.
+// An empty HandoffSecret disables the endpoint.
+type TesseractSSOConfig struct {
+	HandoffSecret   string `mapstructure:"handoff_secret"`
+	TokenTTLSeconds int    `mapstructure:"token_ttl_seconds"`
+	// EmailDomain is used when no user has username equal to the customer id.
+	// The lookup email is "{cid}@{email_domain}". Empty means sso.tssrct.us.
+	EmailDomain string `mapstructure:"email_domain"`
+	// LogoutURL is where the browser is redirected after signing out of a
+	// Tesseract SSO session. Empty defaults to https://tssrct.us/api-access/.
+	LogoutURL string `mapstructure:"logout_url"`
 }
 
 // MCPConfig fixes the public resource URL used by OAuth discovery and tokens.
@@ -2181,7 +2195,7 @@ func setDefaults() {
 	// WebAuthn / Passkeys are opt-in because every deployment must explicitly
 	// declare its relying-party domain and trusted browser origins.
 	viper.SetDefault("webauthn.enabled", false)
-	viper.SetDefault("webauthn.rp_display_name", "Sub2API")
+	viper.SetDefault("webauthn.rp_display_name", "Tesseract Tech")
 	viper.SetDefault("webauthn.rp_id", "")
 	viper.SetDefault("webauthn.rp_origins", []string{})
 
@@ -2814,6 +2828,12 @@ func setEnvReachableDefaults() {
 	viper.SetDefault("dingtalk_connect.sync_corp_email", false)
 	viper.SetDefault("dingtalk_connect.sync_corp_email_attr_key", "")
 	viper.SetDefault("dingtalk_connect.sync_corp_email_attr_name", "")
+
+	// tssrct.us dashboard handoff. Empty secret keeps the endpoint disabled.
+	viper.SetDefault("tesseract_sso.handoff_secret", "")
+	viper.SetDefault("tesseract_sso.token_ttl_seconds", 0)
+	viper.SetDefault("tesseract_sso.email_domain", "")
+	viper.SetDefault("tesseract_sso.logout_url", "")
 }
 
 func (c *Config) Validate() error {
